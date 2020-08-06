@@ -1,23 +1,19 @@
-This works since `Marginalia::Comment` has API for "job"
-And it just use the class name of "job" in comment
+Marginalia has built-in Sidekiq integration. If you were using custom middleware before, you can remove it and use the gem-provided instrumentation.
+
+Enable the Sidekiq instrumentation:
 
 ```ruby
-# Written like
-# https://github.com/mperham/sidekiq/blob/5-0/lib/sidekiq/middleware/server/active_record.rb
-class SidekiqMarginaliaIntegeration
-  def call(worker, _msg, _queue)
-    Marginalia::Comment.update_job!(worker)
-    yield
-  ensure
-    Marginalia::Comment.clear_job!
-  end
-end
+# In config/initializers/sidekiq.rb
+Marginalia::SidekiqInstrumentation.enable!
+```
 
+Add the `sidekiq_job` component to your annotations:
 
-Sidekiq.configure_server do |config|
-config.server_middleware do |chain|
-    chain.add(::SidekiqMarginaliaIntegeration)
-  end
-end
-
+```ruby
+# In config/initializers/marginalia.rb
+Marginalia::Comment.components = %i[
+  controller_with_namespace
+  action
+  sidekiq_job
+]
 ```
